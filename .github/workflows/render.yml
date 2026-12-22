@@ -1,0 +1,54 @@
+name: render
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install kokoro-onnx numpy
+          base=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          wget -q $base/kokoro-v1.0.onnx $base/voices-v1.0.bin
+          python tts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice
+          path: |
+            audio.wav
+            timings.json
+  frames:
+    needs: voice
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice
+      - run: |
+          which ffmpeg || sudo apt-get update && sudo apt-get install -y ffmpeg
+          npm install three@0.170.0 puppeteer@23.10.0
+          node render.mjs ${{ matrix.part }} 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.part }}
+          path: part_*.mp4
+  assemble:
+    needs: frames
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          which ffmpeg || sudo apt-get update && sudo apt-get install -y ffmpeg
+          for f in part_*.mp4; do echo "file '$f'"; done > list.txt
+          ffmpeg -f concat -safe 0 -i list.txt -i audio.wav -c:v copy -c:a aac -b:a 160k -shortest calmest_man.mp4
+          gh release create v${{ github.run_number }} calmest_man.mp4 --title "Video ${{ github.run_number }}" --notes "Rendered on Actions"
