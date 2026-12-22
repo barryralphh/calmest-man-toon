@@ -1,2 +1,2 @@
-# calmest-man-toon
-Original 3D toon short rendered on GitHub Actions
+# The Calmest Man in Ohio
+Original toon short: three.js + Kokoro TTS, rendered on GitHub Actions. Run the `render` workflow; the video lands in Releases.
