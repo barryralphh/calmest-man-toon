@@ -20,10 +20,11 @@ jobs:
             timings.json
   frames:
     needs: voice
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -31,8 +32,8 @@ jobs:
           name: voice
       - run: |
           which ffmpeg || sudo apt-get update && sudo apt-get install -y ffmpeg
-          npm install three@0.170.0 puppeteer@23.10.0
-          node render.mjs ${{ matrix.part }} 16
+          npm install three@0.170.0 puppeteer@23.10.0 @fontsource/anton@5.1.0
+          node render.mjs ${{ matrix.part }} 20
       - uses: actions/upload-artifact@v4
         with:
           name: part-${{ matrix.part }}
@@ -50,5 +51,5 @@ jobs:
         run: |
           which ffmpeg || sudo apt-get update && sudo apt-get install -y ffmpeg
           for f in part_*.mp4; do echo "file '$f'"; done > list.txt
-          ffmpeg -f concat -safe 0 -i list.txt -i audio.wav -c:v copy -c:a aac -b:a 160k -shortest calmest_man.mp4
-          gh release create v${{ github.run_number }} calmest_man.mp4 --title "Video ${{ github.run_number }}" --notes "Rendered on Actions"
+          ffmpeg -f concat -safe 0 -i list.txt -i audio.wav -c:v copy -c:a aac -b:a 160k -shortest calmest_man_1080p.mp4
+          gh release create v${{ github.run_number }} calmest_man_1080p.mp4 --title "Video ${{ github.run_number }}" --notes "Rendered on Actions"
