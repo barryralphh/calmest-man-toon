@@ -1,6 +1,6 @@
 import json,re,wave,numpy as np
 from kokoro_onnx import Kokoro
-k=Kokoro("kokoro-v1.0.onnx","voices-v1.0.bin");SR=24000;FPS=24
+k=Kokoro("kokoro-v1.0.onnx","voices-v1.0.bin");SR=24000;FPS=30
 shots=[];audio=[];t=0.0
 for sid,text in json.load(open("story.json")):
     a,_=k.create(text.replace("*",""),voice="am_michael",speed=1.12,lang="en-us")
@@ -11,7 +11,7 @@ for sid,text in json.load(open("story.json")):
     acc=0;cap=[]
     for x,n in zip(words,w):
         s=t+acc/sum(w)*len(a)/SR;acc+=n
-        cap.append([round(s,3),re.sub(r"[*.,]","",x).upper(),1 if "*" in x else 0])
+        cap.append([round(s,3),re.sub(r"[*.,]","",x).upper(),1 if "*" in x else 0,x.strip("*")])
     # whoosh on each cut
     n=int(.22*SR);rng=np.random.default_rng(len(shots))
     noise=np.convolve(rng.standard_normal(n),np.ones(12)/12,"same")
