@@ -6,6 +6,6 @@ const b=await puppeteer.launch({args:['--no-sandbox','--use-gl=angle','--use-ang
 const pg=await b.newPage();pg.on('pageerror',e=>{console.error(e);process.exit(1)});pg.on('console',m=>console.log(m.text()));
 await pg.goto('http://localhost:8080/index.html',{waitUntil:'networkidle0'});await pg.waitForFunction('window.init');
 const n=await pg.evaluate(()=>init());const a=Math.floor(n*part/total),z=Math.floor(n*(part+1)/total);
-const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','24','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','20',`part_${String(part).padStart(2,'0')}.mp4`],{stdio:['pipe','inherit','inherit']});
+const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','19',`part_${String(part).padStart(2,'0')}.mp4`],{stdio:['pipe','inherit','inherit']});
 for(let f=a;f<z;f++){const u=await pg.evaluate(x=>frame(x),f);if(!ff.stdin.write(Buffer.from(u.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r));if(f%100==0)console.log(f,'/',z)}
 ff.stdin.end();await new Promise(r=>ff.on('close',r));await b.close();srv.close();
